@@ -159,9 +159,13 @@ Invariants to re-check when the shared-preset pin moves, rather than the preset'
   or a digest pin records the version already in use. A lock file refresh is claimed internal
   because it is not reviewable per dependency, and the browser bundle's lock file can move a
   shipped transitive dependency under that header, an accepted leak.
-- **The breaking marker is stripped on every internal surface by a local prefix**, and restored on
-  the go and bun groups' majors by a local prefix. A shipped dependency's major keeps the marker as
-  the mechanical read-before-deploying signal, and at 0.x it cuts a minor.
+- **The breaking marker is withheld on every internal surface by the claim's `chore` type.** The
+  shared default preset marks a major unless its final type is `chore` or its scope's first
+  dash-separated segment is `internal`, and it tests the scope as configured, before a templated
+  scope renders. No local prefix strips the marker, because a preset defect is fixed in the preset,
+  and the closure check goes red at the pin when a preset marks an internal major again. The go and
+  bun groups' majors keep the marker through a local prefix. A shipped dependency's major keeps the
+  marker as the mechanical read-before-deploying signal, and at 0.x it cuts a minor.
 - **A version pinned in a file that never ships is `chore(internal-dependencies)`** whatever the
   tool is for, and the test PostgreSQL image and the preset pin are claimed by name.
 

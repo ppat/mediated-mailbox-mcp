@@ -83,18 +83,19 @@ The table gives the requirements a vocabulary must meet here.
   comment-pinned dependency at either end of the pull request. The self-test requires every file a
   check reads to be among them.
 - **Renovate's local rules make the claims true and invariant.** Every internal surface is claimed
-  by file path, manager or update type with the breaking marker written out of the prefix. The
-  shipped empty scope is claimed at the top level. The go and bun groups restate the type, the scope
-  and the prefix so every member of a group renders one header, and their majors keep the marker.
-  Every update type that moves a shipped version renders a claim type, where the presets would type
-  some of them hidden, with two exceptions. A pin or a digest pin records the version already in use
-  and stays hidden. A lock file refresh is claimed internal, because it is not reviewable per
-  dependency, and the browser bundle's lock file can move a shipped transitive dependency under that
-  hidden header. A shipped dependency's major keeps the marker as the mechanical
-  read-before-deploying signal, and an internal dependency's major never carries one. The bun
-  dependencies are grouped locally, the bundle's runtime dependencies apart from every devDependency
-  and both apart from the go and bun groups, so no branch carries a shipped and an internal update
-  under one header, and a preset bump regroups neither.
+  by file path, manager or update type and typed `chore`, which the shared default preset reads to
+  withhold its breaking marker from the major. The shipped empty scope is claimed at the top level.
+  The go and bun groups restate the type, the scope and the prefix so every member of a group
+  renders one header, and their majors keep the marker. Every update type that moves a shipped
+  version renders a claim type, where the presets would type some of them hidden, with two
+  exceptions. A pin or a digest pin records the version already in use and stays hidden. A lock file
+  refresh is claimed internal, because it is not reviewable per dependency, and the browser bundle's
+  lock file can move a shipped transitive dependency under that hidden header. A shipped
+  dependency's major keeps the marker as the mechanical read-before-deploying signal, and an
+  internal dependency's major never carries one. The bun dependencies are grouped locally, the
+  bundle's runtime dependencies apart from every devDependency and both apart from the go and bun
+  groups, so no branch carries a shipped and an internal update under one header, and a preset bump
+  regroups neither.
 - **Three required status contexts.** `commit-messages` over the branch commits, `pr-title` over the
   title on every edit including a title edit after the last push, and `commit-taxonomy`. The two
   local jobs carry no `paths:` filter, no `needs:` and no `if:`, and the reusable `commit-messages`

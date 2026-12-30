@@ -494,16 +494,24 @@ const ruleMatches = (rule, cell, updateType) => {
 
 const HANDLEBARS = /\{\{#if [^}]*\}\}|\{\{\/if\}\}|\{\{\{?semanticCommit(?:Type|Scope)\}?\}\}/g
 const LITERAL_HEADER = /^([a-z]+)(?:\(([^)]*)\))?(!)?:$/
+// The shared default preset's conditional breaking marker, the one construct beyond substitution and
+// the #if over the scope that a prefix may hold. Renovate renders the marker unless the final type
+// equals the first literal or the scope's first dash-separated segment equals the second. The scope
+// it tests is the raw configured string: Renovate evaluates the prefix before it renders a scope
+// that is itself a template, so the fold's unrendered scope is exactly what the test sees. Any other
+// #unless, #else or helper is refused.
+const MARKER_UNLESS = /\{\{#unless \(or \(equals semanticCommitType '([^']*)'\) \(equals \(lookup \(split semanticCommitScope '-'\) 0\) '([^']*)'\)\)\}\}!\{\{\/unless\}\}/g
 
 const classifyPrefix = (value) => {
   if (value === '') return { kind: 'unset' }
-  if (/^[()!:\s]*$/.test(value.replace(HANDLEBARS, ''))) return { kind: 'template', breaking: value.includes('!') }
+  if (/^[()!:\s]*$/.test(value.replace(MARKER_UNLESS, '').replace(HANDLEBARS, ''))) return { kind: 'template' }
   const m = value.match(LITERAL_HEADER)
   if (m) return { kind: 'literal', type: m[1], scope: m[2] ?? '', breaking: Boolean(m[3]) }
   return { kind: 'unmodelled' }
 }
 
 const renderPrefix = (template, type, scope) => template
+  .replace(MARKER_UNLESS, (_, unlessType, unlessSegment) => (type === unlessType || scope.split('-')[0] === unlessSegment ? '' : '!'))
   .replace(/\{\{#if semanticCommitScope\}\}(.*?)\{\{\/if\}\}/g, (_, body) => (scope ? body : ''))
   .replace(/\{\{\{?semanticCommitType\}?\}\}/g, type)
   .replace(/\{\{\{?semanticCommitScope\}?\}\}/g, scope)

@@ -41,9 +41,9 @@
     "helpers:pinGitHubActionDigests",
     "mergeConfidence:age-confidence-badges",
     "mergeConfidence:all-badges",
-    "github>ppat/renovate-presets#v1.1.0",
-    "github>ppat/renovate-presets:dev-tools#v1.1.0",
-    "github>ppat/renovate-presets:github-actions#v1.1.0"
+    "github>ppat/renovate-presets#v1.1.1",
+    "github>ppat/renovate-presets:dev-tools#v1.1.1",
+    "github>ppat/renovate-presets:github-actions#v1.1.1"
   ],
   "internalChecksFilter": "strict",
   "labels": [
@@ -62,7 +62,7 @@
     },
     {
       "description": [
-        "Every pin in these files is authoring, continuous-integration or test machinery and reaches no consumer: the tool versions in mise.toml, the hooks in .pre-commit-config.yaml, the actions, runners and comment-pinned tools under .github, this repository's own commitlint pins in the root package.json, the type-generation step's manifest, and the PostgreSQL image the integration tests start from testsupport. Without this rule the shared presets type a change to the test PostgreSQL image feat or fix, which cuts a release claiming a shipped artifact changed, and mark every major of an internal tool with a breaking marker, which release-please bumps on and renders as breaking. Claimed by file path with no matchUpdateTypes, so no update type falls through to the preset, and restated locally so a preset bump moves no header. The prefix is written out without the marker: it replaces the shared default preset's major-update prefix, which carries one.",
+        "Every pin in these files is authoring, continuous-integration or test machinery and reaches no consumer: the tool versions in mise.toml, the hooks in .pre-commit-config.yaml, the actions, runners and comment-pinned tools under .github, this repository's own commitlint pins in the root package.json, the type-generation step's manifest, and the PostgreSQL image the integration tests start from testsupport. Without this rule the shared presets type a change to the test PostgreSQL image feat or fix, which cuts a release claiming a shipped artifact changed. Claimed by file path with no matchUpdateTypes, so no update type falls through to the preset, and restated locally so a preset bump moves no type or scope. The chore type is also what keeps an internal major unmarked, because the shared default preset withholds its major-update breaking marker from a header whose final type is chore.",
         "The go and bun pins in mise.toml are taken back out of this rule by the groups below, because those two build the shipped artifacts."
       ],
       "matchFileNames": [
@@ -74,11 +74,10 @@
         "ui/browser/codegen/**"
       ],
       "semanticCommitType": "chore",
-      "semanticCommitScope": "internal-dependencies",
-      "commitMessagePrefix": "{{semanticCommitType}}({{semanticCommitScope}}):"
+      "semanticCommitScope": "internal-dependencies"
     },
     {
-      "description": "A bun devDependency is a build, lint or test tool that never enters the bundle, so it is internal wherever its manifest sits. It takes the internal claim here, with the prefix written out without the major-update breaking marker the shared default preset gives every major, and a group of its own. The shared dev-tools preset groups every bun dependency by the manager's name, which mixes these internal updates with the bundle's runtime dependencies in one branch under one header, and takes the name of the group below that moves the bun runtime's own pins. Named here, so a preset bump moves neither the claim nor the group.",
+      "description": "A bun devDependency is a build, lint or test tool that never enters the bundle, so it is internal wherever its manifest sits. It takes the internal claim here, typed chore so its majors carry no breaking marker, and a group of its own. The shared dev-tools preset groups every bun dependency by the manager's name, which mixes these internal updates with the bundle's runtime dependencies in one branch under one header, and takes the name of the group below that moves the bun runtime's own pins. Named here, so a preset bump moves neither the claim nor the group.",
       "matchManagers": [
         "bun"
       ],
@@ -87,8 +86,7 @@
       ],
       "groupName": "bun devDependencies",
       "semanticCommitType": "chore",
-      "semanticCommitScope": "internal-dependencies",
-      "commitMessagePrefix": "{{semanticCommitType}}({{semanticCommitScope}}):"
+      "semanticCommitScope": "internal-dependencies"
     },
     {
       "description": "A bun dependency outside devDependencies is runtime code the bundle ships. It keeps the ordinary release-cutting types, and its majors keep the marker. Its group is named here, apart from the devDependencies group above and from the bun runtime group below, so no branch carries a shipped and an internal update under one header, and a preset bump cannot regroup it. Keyed on the dependency type, so a lock file refresh keeps the lock file group.",
@@ -114,17 +112,15 @@
       ],
       "groupName": "commitlint",
       "semanticCommitType": "chore",
-      "semanticCommitScope": "internal-dependencies",
-      "commitMessagePrefix": "{{semanticCommitType}}({{semanticCommitScope}}):"
+      "semanticCommitScope": "internal-dependencies"
     },
     {
-      "description": "A uses: reference or a runner version moving is the one dependency class whose scope is decidable from the changed lines alone, so it keeps its own name. Restated locally rather than inherited from the shared github-actions preset, and with the prefix written out without the breaking marker: the runner is versioned by calendar, so every release of it is a major, and a preset that stopped stripping the marker would bring it back on a surface that ships nothing.",
+      "description": "A uses: reference or a runner version moving is the one dependency class whose scope is decidable from the changed lines alone, so it keeps its own name. Restated locally rather than inherited from the shared github-actions preset. The chore type keeps a major unmarked, and that matters here because the runner is versioned by calendar, so every release of it is a major on a surface that ships nothing.",
       "matchManagers": [
         "github-actions"
       ],
       "semanticCommitType": "chore",
-      "semanticCommitScope": "github-actions",
-      "commitMessagePrefix": "{{semanticCommitType}}({{semanticCommitScope}}):"
+      "semanticCommitScope": "github-actions"
     },
     {
       "description": "The shared-preset pin decides what every other bot header looks like, so its bumps take the same scope as a hand edit to the file it lives in, and one name then covers every way this repository's commit emission can change. Nothing in the shared presets claims this manager, so without this rule a preset major would arrive as feat with a breaking marker and cut a release. It may not automerge: it is the one dependency that can move commit emission with no local edit.",
@@ -133,8 +129,7 @@
       ],
       "automerge": false,
       "semanticCommitType": "chore",
-      "semanticCommitScope": "renovate",
-      "commitMessagePrefix": "{{semanticCommitType}}({{semanticCommitScope}}):"
+      "semanticCommitScope": "renovate"
     },
     {
       "description": "A lock file refresh carries no package name, so no rule matching by package or file reaches it and its scope would otherwise be whatever the shared dev-tools preset says today. Keyed on the update type so it holds for any manager that grows a lock file. The browser bundle's lock file can move a shipped transitive dependency under this internal header. That leak is accepted, because a lock refresh is not reviewable per dependency.",
@@ -142,11 +137,10 @@
         "lockFileMaintenance"
       ],
       "semanticCommitType": "chore",
-      "semanticCommitScope": "internal-dependencies",
-      "commitMessagePrefix": "{{semanticCommitType}}({{semanticCommitScope}}):"
+      "semanticCommitScope": "internal-dependencies"
     },
     {
-      "description": "Go is pinned in go.mod's go directive, in mise.toml for developers and CI, and in every Dockerfile's golang build stage. Every pin of it joins one pull request, on one schedule, so the pins cannot drift apart. The update changes what builds the shipped artifacts, so it takes the ordinary release-cutting commit types rather than the internal-dependencies grouping mise.toml's other tools get. The prefix is set back to unset, the empty string, so the internal-dependencies prefix claimed on mise.toml above does not reach the Go pin there and Renovate builds the plain semantic header again, and the major-update marker is restored by the rule below",
+      "description": "Go is pinned in go.mod's go directive, in mise.toml for developers and CI, and in every Dockerfile's golang build stage. Every pin of it joins one pull request, on one schedule, so the pins cannot drift apart. The update changes what builds the shipped artifacts, so it takes the ordinary release-cutting commit types rather than the internal-dependencies grouping mise.toml's other tools get. The prefix is set to unset, the empty string, so the shared default preset's major-update prefix does not decide this group's marker, and the major rule below restates it locally. The go and bun groups build every shipped artifact, so their marker is the one this repository asserts itself rather than inherits",
       "matchManagers": [
         "dockerfile",
         "gomod",
@@ -174,7 +168,7 @@
       "rangeStrategy": "bump"
     },
     {
-      "description": "bun is pinned in mise.toml for developers and CI, and in the UI Dockerfile's bundle stage. Every pin of it joins one pull request, on one schedule, so the pins cannot drift apart. The update changes what builds the shipped artifacts, so it takes the ordinary release-cutting commit types rather than the internal-dependencies grouping mise.toml's other tools get. The prefix is set back to unset for the same reason as the go group's",
+      "description": "bun is pinned in mise.toml for developers and CI, and in the UI Dockerfile's bundle stage. Every pin of it joins one pull request, on one schedule, so the pins cannot drift apart. The update changes what builds the shipped artifacts, so it takes the ordinary release-cutting commit types rather than the internal-dependencies grouping mise.toml's other tools get. The prefix is set to unset for the same reason as the go group's",
       "matchManagers": [
         "dockerfile",
         "mise"
@@ -248,7 +242,7 @@
       "semanticCommitType": "fix"
     },
     {
-      "description": "A major of Go or bun changes what builds every shipped artifact, so it keeps the breaking marker the shared default preset gives every major, as the mechanical read-before-deploying signal. Restated here because the groups above set the prefix back to unset, which would drop it.",
+      "description": "A major of Go or bun changes what builds every shipped artifact, so it keeps the breaking marker the shared default preset gives every major not typed chore, as the mechanical read-before-deploying signal. Restated here because the groups above set the prefix to unset, which would drop it.",
       "matchDepNames": [
         "go",
         "public.ecr.aws/docker/library/golang",

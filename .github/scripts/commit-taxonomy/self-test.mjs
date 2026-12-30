@@ -105,6 +105,27 @@ const renameUpstreamScopes = (_name, preset) => {
   walk(preset)
   return preset
 }
+const withoutActionsPrefix = (name, preset) => {
+  if (name === 'github-actions') for (const r of preset.packageRules ?? []) delete r.commitMessagePrefix
+  return preset
+}
+// The default preset's major-update rule, located by what it claims.
+const presetMajorRule = (preset) => {
+  const rule = (preset.packageRules ?? []).find((r) => Array.isArray(r.matchUpdateTypes) && r.matchUpdateTypes.includes('major') && typeof r.commitMessagePrefix === 'string')
+  if (!rule) throw new Error('self-test cannot find the default preset\'s major-update prefix; the preset moved under it')
+  return rule
+}
+// Rewrites one operand of the default preset's marker condition, refusing a template that lacks it.
+const markerArm = (from, to) => (name, preset) => {
+  if (name !== 'default') return preset
+  const rule = presetMajorRule(preset)
+  if (!rule.commitMessagePrefix.includes(from)) throw new Error(`self-test cannot find ${from} in the default preset's major-update prefix; the preset moved under it`)
+  rule.commitMessagePrefix = rule.commitMessagePrefix.replace(from, to)
+  return preset
+}
+// A comment-pinned workflow tool typed ci on the internal-workflows scope, the one pairing commitlint
+// accepts for a type other than chore on an internal-* scope.
+const internalWorkflowsPin = { matchManagers: ['custom.regex'], matchFileNames: ['.github/**'], semanticCommitType: 'ci', semanticCommitScope: 'internal-workflows' }
 
 // --- the catalogue ---------------------------------------------------------------------------
 
@@ -129,22 +150,41 @@ const CASES = [
       return c
     }),
   },
+  // I4 family. No local rule writes the major-update prefix on an internal surface: the shared default
+  // preset withholds its marker from a chore type or an internal-* scope, and a preset defect is fixed in
+  // the preset. What must hold instead is that the fold evaluates that condition from the template, so a
+  // preset bump that marks an internal major again goes red here at the pin. The shared github-actions
+  // preset's own unmarked prefix is removed in each, so the default preset's condition alone decides an
+  // action or runner major: an injection another rule absorbs would prove nothing.
+  {
+    id: 'I4-guard', check: 'closure', guard: true,
+    defect: 'a major of an action or the runner, with only the default preset\'s conditional prefix deciding it, renders no breaking marker on the chore type and must NOT fire',
+    presets: withoutActionsPrefix,
+  },
   {
     id: 'I4', check: 'closure', expect: /'chore\(github-actions\)!: update something/,
-    defect: 'the breaking marker left on a major of an action or the runner, which release-please bumps on and commitlint rejects',
-    // Two local rules strip it, the internal-pins claim over .github/** and the github-actions claim, and the
-    // shared github-actions preset strips it too, so all three are removed: an injection another rule absorbs
-    // would prove nothing, and the local claims are what must hold when a preset bump drops the upstream one.
+    defect: 'a preset bump that marks every major again, internal ones included, so an action or runner major renders chore(github-actions)!:, which release-please bumps on and commitlint rejects',
     presets: (name, preset) => {
-      if (name === 'github-actions') for (const r of preset.packageRules ?? []) delete r.commitMessagePrefix
+      withoutActionsPrefix(name, preset)
+      if (name === 'default') presetMajorRule(preset).commitMessagePrefix = '{{semanticCommitType}}{{#if semanticCommitScope}}({{semanticCommitScope}}){{/if}}!:'
       return preset
     },
-    overrides: patchRenovate((c) => {
-      delete c.packageRules[ruleWhere(c, actionsRule)].commitMessagePrefix
-      const r = c.packageRules[ruleWhere(c, internalPinsRule)]
-      r.matchFileNames = r.matchFileNames.filter((f) => f !== '.github/**')
-      return c
-    }),
+  },
+  {
+    id: 'I4b', check: 'truth', expect: /go\.mod \S+ major renders 'feat:' without a breaking marker/,
+    defect: 'the preset withholding the marker from a shipped type, so a shipped major loses its read-before-deploying signal, which the fold must read from the template rather than assume',
+    presets: markerArm("(equals semanticCommitType 'chore')", "(equals semanticCommitType 'feat')"),
+  },
+  {
+    id: 'I4c-guard', check: 'closure', guard: true,
+    defect: 'a major typed other than chore on an internal-* scope renders no breaking marker by the scope test alone and must NOT fire',
+    overrides: patchRenovate((c) => { c.packageRules.push(internalWorkflowsPin); return c }),
+  },
+  {
+    id: 'I4c', check: 'closure', expect: /'ci\(internal-workflows\)!: update something/,
+    defect: 'the preset\'s scope test no longer matching internal-*, so a major typed other than chore on an internal scope renders a marker commitlint rejects',
+    overrides: patchRenovate((c) => { c.packageRules.push(internalWorkflowsPin); return c }),
+    presets: markerArm("0) 'internal')", "0) 'none')"),
   },
   {
     id: 'I5', check: 'truth', expect: /go\.mod go major renders 'feat:' without a breaking marker/,

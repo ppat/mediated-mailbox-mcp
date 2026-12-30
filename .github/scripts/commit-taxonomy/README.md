@@ -78,18 +78,20 @@ of the pull request. The weekly run reads it.
 ## What is modelled, and what is refused
 
 Occupancy is extracted from the tracked tree for the managers this repository uses: `gomod`,
-`dockerfile`, `mise`, `bun`, `pre-commit`, `github-actions` including the runner, `helm-values`
-over a chart's `values.yaml`, the `custom.regex` managers declared in `.github/renovate.json`, and
-`renovate-config`. A file only another manager
-would read is a hard failure, so a new kind of dependency file is taught to the model before its
-headers can be emitted unenumerated. The matchers the fold evaluates are `matchManagers`,
-`matchFileNames`, `matchDepNames`, `matchPackageNames`, `matchDepTypes`, `matchUpdateTypes` and
-`matchDatasources`. Any other matcher on a local rule is refused, and `matchDatasources` is refused
-on a cell whose datasource the extractor does not assign unless another matcher already excludes the
-rule. Prefix templates render `semanticCommitType`, `semanticCommitScope` and the `#if` over the
-scope, and anything else is refused. Group names render `manager`, `depType`, and `packageName` and
-`depName` as the dependency's name, which is how `matchPackageNames` is read too, and anything else
-is refused.
+`dockerfile`, `mise`, `bun`, `pre-commit`, `github-actions` including the runner, `helm-values` over
+a chart's `values.yaml`, the `custom.regex` managers declared in `.github/renovate.json`, and
+`renovate-config`. A file only another manager would read is a hard failure, so a new kind of
+dependency file is taught to the model before its headers can be emitted unenumerated. The matchers
+the fold evaluates are `matchManagers`, `matchFileNames`, `matchDepNames`, `matchPackageNames`,
+`matchDepTypes`, `matchUpdateTypes` and `matchDatasources`. Any other matcher on a local rule is
+refused, and `matchDatasources` is refused on a cell whose datasource the extractor does not assign
+unless another matcher already excludes the rule. Prefix templates render `semanticCommitType`,
+`semanticCommitScope`, the `#if` over the scope, and the shared default preset's conditional
+breaking marker, which is withheld when the type equals the literal it names or the scope's first
+dash-separated segment equals the other. That test reads the scope as configured, because Renovate
+evaluates the prefix before it renders a scope that is itself a template. Anything else is refused.
+Group names render `manager`, `depType`, and `packageName` and `depName` as the dependency's name,
+which is how `matchPackageNames` is read too, and anything else is refused.
 
 Not modelled, and stated as such: which of a grouped branch's headers Renovate emits when the group
 mixes update types. Every candidate is in the closure, and the merge-time gates lint whatever the
